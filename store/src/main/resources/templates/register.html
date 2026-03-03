@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - E-Commerce Store</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR (same as login.html, Register is now "active") -->
+    <nav class="navbar">
+        <div class="container">
+            <a th:href="@{/}" class="navbar__brand">🛒 <span>ShopVerse</span></a>
+            <ul class="navbar__links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/auth/login}">Login</a></li>
+                <li><a th:href="@{/auth/register}" class="active">Register</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="auth-container fade-in">
+            <div class="auth-card">
+                <h2>Create Account</h2>
+                <p class="subtitle">Join ShopVerse today</p>
+
+                <!--
+                  WHY th:if="${error}"?
+                  AuthController line 39: model.addAttribute("error", e.getMessage())
+                  This shows "Email already registered" if the email is taken.
+                -->
+                <div class="alert alert-error" th:if="${error}">
+                    ⚠️ <span th:text="${error}">Error message</span>
+                </div>
+
+                <!--
+                  WHY action="/auth/register"?
+                  AuthController line 30: @PostMapping("/register")
+                  This controller method expects 3 @RequestParam values:
+                  name, email, password — so our inputs must have those exact names.
+                -->
+                <form th:action="@{/auth/register}" method="post">
+
+                    <!-- NEW FIELD vs login.html: name is required for registration -->
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" class="form-control" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" class="form-control"
+                            placeholder="Create a password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+
+                <div class="auth-footer">
+                    Already have an account? <a th:href="@{/auth/login}">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ShopVerse. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
