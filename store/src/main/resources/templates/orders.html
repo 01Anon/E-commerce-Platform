@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - ShopVerse</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <a th:href="@{/}" class="navbar__brand">🛒 <span>ShopVerse</span></a>
+            <ul class="navbar__links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/cart}">Cart</a></li>
+                <li><a th:href="@{/orders}" class="active">Orders</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Admin</a></li>
+                <li>
+                    <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+
+            <div class="page-header fade-in">
+                <h1>My Orders</h1>
+                <p>Track your order history</p>
+            </div>
+
+            <!--
+              WHY th:if="${success}"?
+              OrderController line 38-39: when checkout succeeds,
+              it redirects to /orders?success=true, and the controller
+              adds a success message to the model.
+            -->
+            <div class="alert alert-success fade-in" th:if="${success}">
+                ✅ <span th:text="${success}">Success message</span>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div class="empty-state fade-in" th:if="${#lists.isEmpty(orders)}">
+                <h3>No orders yet</h3>
+                <p>Start shopping to see your orders here!</p>
+                <a th:href="@{/products}" class="btn btn-primary">Browse Products</a>
+            </div>
+
+            <!--
+              ORDER LIST
+              WHY th:each="order : ${orders}"?
+              OrderController.orderHistory() puts the user's orders in the model.
+              Each Order has: id, status, total, createdAt, and a list of OrderItems.
+            -->
+            <div th:unless="${#lists.isEmpty(orders)}">
+                <div class="order-card fade-in" th:each="order : ${orders}">
+
+                    <!-- ORDER HEADER: ID, Date, Status, Total -->
+                    <div class="order-card__header">
+                        <span>Order <strong th:text="'#' + ${order.id}">#1</strong></span>
+
+                        <!--
+                          WHY #temporals.format?
+                          order.createdAt is a LocalDateTime object.
+                          #temporals is a Thymeleaf utility for formatting dates.
+                          'dd MMM yyyy, HH:mm' → "03 Mar 2026, 17:00"
+                        -->
+                        <span th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2026</span>
+
+                        <!--
+                          WHY dynamic class?
+                          We add a class like "status-PAID" or "status-PENDING"
+                          which matches CSS rules for different badge colors.
+                          See style.css: .status-PAID, .status-PENDING, etc.
+                        -->
+                        <span class="status-badge" th:classappend="'status-' + ${order.status}"
+                            th:text="${order.status}">PAID</span>
+
+                        <span>Total: <strong class="price" style="color:var(--accent);">$<span
+                                    th:text="${#numbers.formatDecimal(order.total, 1, 2)}">0.00</span></strong></span>
+                    </div>
+
+                    <!-- ORDER ITEMS TABLE -->
+                    <div class="order-card__body">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Qty</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!--
+                                      WHY nested th:each?
+                                      Order.java line 18-19: @OneToMany items list.
+                                      Each OrderItem has: productName, price, quantity.
+                                    -->
+                                    <tr th:each="item : ${order.items}">
+                                        <td th:text="${item.productName}">Product</td>
+                                        <td>$<span th:text="${#numbers.formatDecimal(item.price, 1, 2)}">0.00</span>
+                                        </td>
+                                        <td th:text="${item.quantity}">1</td>
+                                        <td>$<span
+                                                th:text="${#numbers.formatDecimal(item.price * item.quantity, 1, 2)}">0.00</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ShopVerse. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--
+      WHY th:text in <title>?
+      This dynamically sets the page title to the product name.
+      e.g., "Wireless Headphones - ShopVerse"
+    -->
+    <title th:text="${product.name} + ' - ShopVerse'">Product - ShopVerse</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <a th:href="@{/}" class="navbar__brand">🛒 <span>ShopVerse</span></a>
+            <ul class="navbar__links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/cart}">Cart</a></li>
+                <li sec:authorize="isAuthenticated()"><a th:href="@{/orders}">Orders</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Admin</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/auth/login}">Login</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/auth/register}">Register</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+
+            <!--
+              WHY product-detail layout?
+              ProductController line 28-32:
+                @GetMapping("/{id}") puts a single "product" object in the model.
+              We display it in a two-column layout: image on left, info on right.
+            -->
+            <div class="product-detail fade-in">
+
+                <!-- LEFT: Product Image -->
+                <img th:src="${product.image}" th:alt="${product.name}" class="product-detail__image"
+                    onerror="this.src='https://via.placeholder.com/600x450?text=No+Image'">
+
+                <!-- RIGHT: Product Info -->
+                <div class="product-detail__info">
+
+                    <span class="card__category" th:text="${product.category}">Category</span>
+                    <h1 th:text="${product.name}">Product Name</h1>
+                    <p class="product-detail__price">$<span
+                            th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span></p>
+
+                    <!--
+                      WHY th:text for description?
+                      Product.java line 15-16: description is a @Column(length = 1000)
+                      It can hold a long text about the product.
+                    -->
+                    <p class="product-detail__description" th:text="${product.description}">
+                        Product description goes here.
+                    </p>
+
+                    <!--
+                      WHY th:if for stock?
+                      Product.java line 23: stock defaults to 0.
+                      We show "In Stock" or "Out of Stock" based on the value.
+                    -->
+                    <div class="product-detail__stock">
+                        <span th:if="${product.stock > 0}">
+                            <span class="stock-dot in-stock"></span>
+                            <span th:text="'In Stock (' + ${product.stock} + ' available)'">In Stock</span>
+                        </span>
+                        <span th:if="${product.stock <= 0}">
+                            <span class="stock-dot out-of-stock"></span>
+                            Out of Stock
+                        </span>
+                    </div>
+
+                    <!-- Add to Cart form — only for logged-in users -->
+                    <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post"
+                        sec:authorize="isAuthenticated()">
+                        <button type="submit" class="btn btn-primary" th:disabled="${product.stock <= 0}">
+                            Add to Cart
+                        </button>
+                    </form>
+
+                    <!-- Prompt to login for guests -->
+                    <div sec:authorize="!isAuthenticated()" style="margin-top:16px;">
+                        <a th:href="@{/auth/login}" class="btn btn-primary">Login to Buy</a>
+                    </div>
+
+                    <a th:href="@{/products}" class="btn btn-secondary" style="margin-top:12px;">← Back to Products</a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ShopVerse. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

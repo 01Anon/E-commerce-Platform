@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - ShopVerse</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR (Admin-focused — only accessible by ADMIN role users) -->
+    <nav class="navbar">
+        <div class="container">
+            <a th:href="@{/}" class="navbar__brand">🛒 <span>ShopVerse</span></a>
+            <ul class="navbar__links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/cart}">Cart</a></li>
+                <li><a th:href="@{/orders}">Orders</a></li>
+                <li><a th:href="@{/admin}" class="active">Admin</a></li>
+                <li>
+                    <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+
+            <div class="page-header fade-in">
+                <h1>Admin Panel</h1>
+                <p>Manage your product inventory</p>
+            </div>
+
+            <div class="admin-layout fade-in">
+
+                <!-- LEFT: Add Product Form -->
+                <div class="admin-form-card">
+                    <h3>Add New Product</h3>
+
+                    <!--
+                      WHY th:object="${newProduct}"?
+                      AdminController line 21: model.addAttribute("newProduct", new Product())
+                      th:object binds the form to this empty Product object.
+
+                      WHY th:field="*{name}"?
+                      th:field is a shortcut that does THREE things:
+                      1. Sets name="name" on the input
+                      2. Sets id="name" on the input
+                      3. Fills in the current value (empty for new product)
+                      The "*{}" syntax refers to the object set by th:object.
+
+                      WHY action="/admin/products/add"?
+                      AdminController line 25: @PostMapping("/products/add")
+                      Calls productService.save(product) to store it in the database.
+                    -->
+                    <form th:action="@{/admin/products/add}" th:object="${newProduct}" method="post">
+
+                        <div class="form-group">
+                            <label for="name">Product Name</label>
+                            <input type="text" th:field="*{name}" class="form-control"
+                                placeholder="e.g. Wireless Headphones" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea th:field="*{description}" class="form-control"
+                                placeholder="Describe the product..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="price">Price ($)</label>
+                            <input type="number" th:field="*{price}" class="form-control" step="0.01" min="0"
+                                placeholder="29.99" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image">Image URL</label>
+                            <input type="url" th:field="*{image}" class="form-control"
+                                placeholder="https://example.com/image.jpg">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <!--
+                              WHY a <select> instead of text input?
+                              This ensures consistent category names that match
+                              the filter links in products.html.
+                            -->
+                            <select th:field="*{category}" class="form-control">
+                                <option value="">Select category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Books">Books</option>
+                                <option value="Home">Home</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stock">Stock Quantity</label>
+                            <input type="number" th:field="*{stock}" class="form-control" min="0" placeholder="100">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">Add Product</button>
+                    </form>
+                </div>
+
+                <!-- RIGHT: Existing Products Table -->
+                <div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="product : ${products}">
+                                    <td th:text="${product.id}">1</td>
+                                    <td th:text="${product.name}">Product</td>
+                                    <td th:text="${product.category}">Category</td>
+                                    <td>$<span th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</span></td>
+                                    <td th:text="${product.stock}">0</td>
+                                    <td>
+                                        <!--
+                                          WHY delete form?
+                                          AdminController line 31-34: @PostMapping("/products/delete/{id}")
+                                          Calls productService.delete(id) to remove from database.
+                                        -->
+                                        <form th:action="@{/admin/products/delete/{id}(id=${product.id})}" method="post"
+                                            onsubmit="return confirm('Delete this product?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" th:if="${#lists.isEmpty(products)}">
+                        <h3>No products yet</h3>
+                        <p>Add your first product using the form.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ShopVerse. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - ShopVerse</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <a th:href="@{/}" class="navbar__brand">🛒 <span>ShopVerse</span></a>
+            <ul class="navbar__links">
+                <li><a th:href="@{/}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/cart}" class="active">Cart</a></li>
+                <li><a th:href="@{/orders}">Orders</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Admin</a></li>
+                <li>
+                    <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+
+            <div class="page-header fade-in">
+                <h1>Shopping Cart</h1>
+                <p>Review your items before checkout</p>
+            </div>
+
+            <!--
+              WHEN CART IS EMPTY
+              WHY #lists.isEmpty?
+              This is a Thymeleaf utility — it checks if a list has zero items.
+              CartController line 29: model.addAttribute("cartItems", cartService.getCartItems(user))
+              If the user hasn't added anything, this list is empty.
+            -->
+            <div class="empty-state fade-in" th:if="${#lists.isEmpty(cartItems)}">
+                <h3>Your cart is empty</h3>
+                <p>Add some products to get started!</p>
+                <a th:href="@{/products}" class="btn btn-primary">Browse Products</a>
+            </div>
+
+            <!--
+              WHEN CART HAS ITEMS
+              WHY th:unless (opposite of th:if)?
+              We show the cart layout only when there ARE items.
+            -->
+            <div class="cart-layout fade-in" th:unless="${#lists.isEmpty(cartItems)}">
+
+                <!-- LEFT SIDE: Cart Items List -->
+                <div>
+                    <!--
+                      WHY th:each="item : ${cartItems}"?
+                      CartController.viewCart() puts the user's cart items in the model.
+                      Each CartItem has: id, user, product (with name/price/image), quantity.
+                      We access nested properties like item.product.name.
+                    -->
+                    <div class="cart-item" th:each="item : ${cartItems}">
+                        <img th:src="${item.product.image}" th:alt="${item.product.name}" class="cart-item__image"
+                            onerror="this.style.display='none'">
+
+                        <div class="cart-item__details">
+                            <p class="cart-item__name" th:text="${item.product.name}">Product Name</p>
+                            <p class="cart-item__price">$<span
+                                    th:text="${#numbers.formatDecimal(item.product.price, 1, 2)}">0.00</span></p>
+                        </div>
+
+                        <div class="cart-item__actions">
+                            <!--
+                              WHY update form?
+                              CartController line 40-44: @PostMapping("/cart/update/{cartItemId}")
+                              expects a "quantity" parameter. When user changes the number
+                              and submits, CartService.updateQuantity() updates the database.
+                            -->
+                            <form th:action="@{/cart/update/{id}(id=${item.id})}" method="post"
+                                style="display:flex; align-items:center; gap:8px;">
+                                <input type="number" name="quantity" th:value="${item.quantity}" min="1" max="99"
+                                    class="quantity-input">
+                                <button type="submit" class="btn btn-sm btn-secondary">Update</button>
+                            </form>
+
+                            <!--
+                              WHY separate remove form?
+                              CartController line 47-50: @PostMapping("/cart/remove/{cartItemId}")
+                              Deletes the item from the cart entirely.
+                            -->
+                            <form th:action="@{/cart/remove/{id}(id=${item.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDE: Cart Summary -->
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+
+                    <div class="cart-summary__total">
+                        <span>Total</span>
+                        <!--
+                          WHY ${total}?
+                          CartController line 30: model.addAttribute("total", cartService.getTotal(user))
+                          CartService.getTotal() calculates sum of (price × quantity) for all items.
+                        -->
+                        <span class="price">$<span th:text="${#numbers.formatDecimal(total, 1, 2)}">0.00</span></span>
+                    </div>
+
+                    <!--
+                      WHY checkout posts to /orders/checkout?
+                      OrderController line 26-30: @PostMapping("/orders/checkout")
+                      This creates an Order from cart items, then clears the cart.
+                    -->
+                    <form th:action="@{/orders/checkout}" method="post">
+                        <button type="submit" class="btn btn-primary btn-block">Proceed to Checkout</button>
+                    </form>
+
+                    <a th:href="@{/products}" class="btn btn-secondary btn-block" style="margin-top:12px;">Continue
+                        Shopping</a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ShopVerse. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
