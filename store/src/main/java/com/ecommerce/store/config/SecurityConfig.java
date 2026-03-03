@@ -12,31 +12,37 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder();
+        }
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/products/**", "/auth/**", "/css/**", "/js/**", "/images/**",
-                                "/fonts/**")
-                        .permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
-                .formLogin(form -> form
-                        .loginPage("/auth/login")
-                        .loginProcessingUrl("/auth/login")
-                        .usernameParameter("email")
-                        .defaultSuccessUrl("/", true)
-                        .failureUrl("/auth/login?error=true")
-                        .permitAll())
-                .logout(logout -> logout
-                        .logoutUrl("/auth/logout")
-                        .logoutSuccessUrl("/")
-                        .permitAll());
-        return http.build();
-    }
+        @Bean
+        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                http
+                                .authorizeHttpRequests(auth -> auth
+                                                // Static resources — allow everyone
+                                                .requestMatchers("/css/**", "/js/**", "/images/**", "/fonts/**")
+                                                .permitAll()
+                                                // Public pages — allow everyone
+                                                .requestMatchers("/", "/products", "/products/**").permitAll()
+                                                // Auth pages — allow everyone (login, register)
+                                                .requestMatchers("/auth/**").permitAll()
+                                                // Admin pages — only ADMIN role
+                                                .requestMatchers("/admin/**").hasRole("ADMIN")
+                                                // Everything else — must be logged in
+                                                .anyRequest().authenticated())
+                                .formLogin(form -> form
+                                                .loginPage("/auth/login")
+                                                .loginProcessingUrl("/auth/login")
+                                                .usernameParameter("email")
+                                                .defaultSuccessUrl("/", true)
+                                                .failureUrl("/auth/login?error=true")
+                                                .permitAll())
+                                .logout(logout -> logout
+                                                .logoutUrl("/auth/logout")
+                                                .logoutSuccessUrl("/")
+                                                .permitAll());
+                return http.build();
+        }
 }
