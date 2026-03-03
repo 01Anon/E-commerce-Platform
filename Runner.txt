@@ -1,0 +1,2 @@
+cd "D:\E-commerce Platform\store"
+.\mvnw.cmd spring-boot:run
