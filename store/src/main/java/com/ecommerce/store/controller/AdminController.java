@@ -43,27 +43,27 @@ public class AdminController {
     }
 
     @PostMapping("/products/delete/{id}")
-    public String deleteProduct(@PathVariable Long id) {
+    public String deleteProduct(@PathVariable("id") Long id) {
         productService.delete(id);
         return "redirect:/admin#products";
     }
 
     // ===== User Management =====
     @PostMapping("/users/{id}/role")
-    public String changeUserRole(@PathVariable Long id, @RequestParam(value = "role") String role) {
+    public String changeUserRole(@PathVariable("id") Long id, @RequestParam(value = "role") String role) {
         userService.changeRole(id, role);
         return "redirect:/admin#users";
     }
 
     @PostMapping("/users/delete/{id}")
-    public String deleteUser(@PathVariable Long id) {
+    public String deleteUser(@PathVariable("id") Long id) {
         userService.deleteUser(id);
         return "redirect:/admin#users";
     }
 
     // ===== Order Management =====
     @PostMapping("/orders/{id}/status")
-    public String changeOrderStatus(@PathVariable Long id, @RequestParam(value = "status") String status) {
+    public String changeOrderStatus(@PathVariable("id") Long id, @RequestParam(value = "status") String status) {
         orderService.updateOrderStatus(id, status);
         return "redirect:/admin#orders";
     }

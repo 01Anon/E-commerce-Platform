@@ -32,20 +32,20 @@ public class CartController {
     }
 
     @PostMapping("/add/{productId}")
-    public String addToCart(@PathVariable Long productId, Authentication auth) {
+    public String addToCart(@PathVariable("productId") Long productId, Authentication auth) {
         cartService.addToCart(getCurrentUser(auth), productId);
         return "redirect:/products";
     }
 
     @PostMapping("/update/{cartItemId}")
-    public String updateQuantity(@PathVariable Long cartItemId,
+    public String updateQuantity(@PathVariable("cartItemId") Long cartItemId,
             @RequestParam(value = "quantity") int quantity) {
         cartService.updateQuantity(cartItemId, quantity);
         return "redirect:/cart";
     }
 
     @PostMapping("/remove/{cartItemId}")
-    public String removeFromCart(@PathVariable Long cartItemId) {
+    public String removeFromCart(@PathVariable("cartItemId") Long cartItemId) {
         cartService.removeFromCart(cartItemId);
         return "redirect:/cart";
     }

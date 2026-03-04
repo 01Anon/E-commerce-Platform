@@ -26,7 +26,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public String productDetail(@PathVariable Long id, Model model) {
+    public String productDetail(@PathVariable("id") Long id, Model model) {
         model.addAttribute("product", productService.getById(id));
         return "product-detail";
     }
