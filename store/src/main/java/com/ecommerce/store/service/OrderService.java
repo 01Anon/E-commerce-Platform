@@ -46,4 +46,25 @@ public class OrderService {
     public List<Order> getUserOrders(User user) {
         return orderRepository.findByUserOrderByCreatedAtDesc(user);
     }
+
+    // ===== Admin Methods =====
+
+    public List<Order> getAllOrders() {
+        return orderRepository.findAllByOrderByCreatedAtDesc();
+    }
+
+    public long countOrders() {
+        return orderRepository.count();
+    }
+
+    public Double getTotalRevenue() {
+        return orderRepository.getTotalRevenue();
+    }
+
+    public void updateOrderStatus(Long orderId, String status) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        order.setStatus(status);
+        orderRepository.save(order);
+    }
 }

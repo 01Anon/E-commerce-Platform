@@ -31,7 +31,8 @@ public class SecurityConfig {
         }
 
         @Bean
-        public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        public SecurityFilterChain filterChain(HttpSecurity http,
+                        CustomLoginSuccessHandler successHandler) throws Exception {
                 http
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/", "/products", "/products/**").permitAll()
@@ -40,17 +41,14 @@ public class SecurityConfig {
                                                 .anyRequest().authenticated())
                                 .formLogin(form -> form
                                                 /*
-                                                 * WHY different loginPage and loginProcessingUrl?
-                                                 * loginPage = the GET url that SHOWS the login form
-                                                 * loginProcessingUrl = the POST url that PROCESSES the login
-                                                 * If both are the same, Spring can create a redirect loop.
-                                                 * Now: GET /auth/login → shows the form
-                                                 * POST /auth/do-login → Spring Security processes credentials
+                                                 * loginPage = GET url that SHOWS the login form
+                                                 * loginProcessingUrl = POST url that PROCESSES the login
+                                                 * successHandler = routes ADMIN to /admin, USER to /
                                                  */
                                                 .loginPage("/auth/login")
                                                 .loginProcessingUrl("/auth/do-login")
                                                 .usernameParameter("email")
-                                                .defaultSuccessUrl("/", true)
+                                                .successHandler(successHandler)
                                                 .failureUrl("/auth/login?error=true")
                                                 .permitAll())
                                 .logout(logout -> logout

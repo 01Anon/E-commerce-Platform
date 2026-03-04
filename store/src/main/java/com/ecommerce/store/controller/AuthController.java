@@ -15,7 +15,7 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String loginPage(@RequestParam(required = false) String error, Model model) {
+    public String loginPage(@RequestParam(value = "error", required = false) String error, Model model) {
         if (error != null) {
             model.addAttribute("error", "Invalid email or password");
         }
@@ -27,11 +27,24 @@ public class AuthController {
         return "register";
     }
 
+    @GetMapping("/admin-login")
+    public String adminLoginPage(@RequestParam(value = "error", required = false) String error,
+            @RequestParam(value = "notadmin", required = false) String notadmin,
+            Model model) {
+        if (error != null) {
+            model.addAttribute("error", "Invalid email or password");
+        }
+        if (notadmin != null) {
+            model.addAttribute("error", "Access denied — this account is not an administrator");
+        }
+        return "admin-login";
+    }
+
     @PostMapping("/register")
-    public String register(@RequestParam String name,
-                           @RequestParam String email,
-                           @RequestParam String password,
-                           Model model) {
+    public String register(@RequestParam(value = "name") String name,
+            @RequestParam(value = "email") String email,
+            @RequestParam(value = "password") String password,
+            Model model) {
         try {
             userService.register(name, email, password);
             return "redirect:/auth/login?registered=true";

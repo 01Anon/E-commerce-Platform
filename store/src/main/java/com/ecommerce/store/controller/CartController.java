@@ -39,7 +39,7 @@ public class CartController {
 
     @PostMapping("/update/{cartItemId}")
     public String updateQuantity(@PathVariable Long cartItemId,
-                                 @RequestParam int quantity) {
+            @RequestParam(value = "quantity") int quantity) {
         cartService.updateQuantity(cartItemId, quantity);
         return "redirect:/cart";
     }

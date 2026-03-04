@@ -32,7 +32,7 @@ public class OrderController {
 
     @GetMapping
     public String orderHistory(Authentication auth, Model model,
-                               @RequestParam(required = false) String success) {
+            @RequestParam(value = "success", required = false) String success) {
         User user = getCurrentUser(auth);
         model.addAttribute("orders", orderService.getUserOrders(user));
         if (success != null) {

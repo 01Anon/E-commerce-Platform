@@ -15,7 +15,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public String listProducts(@RequestParam(required = false) String category, Model model) {
+    public String listProducts(@RequestParam(value = "category", required = false) String category, Model model) {
         if (category != null && !category.isEmpty()) {
             model.addAttribute("products", productService.getByCategory(category));
             model.addAttribute("selectedCategory", category);

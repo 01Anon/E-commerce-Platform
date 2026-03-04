@@ -4,6 +4,7 @@ import com.ecommerce.store.model.User;
 import com.ecommerce.store.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -29,5 +30,26 @@ public class UserService {
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    // ===== Admin Methods =====
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public long countUsers() {
+        return userRepository.count();
+    }
+
+    public void changeRole(Long userId, String newRole) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        user.setRole(newRole);
+        userRepository.save(user);
+    }
+
+    public void deleteUser(Long userId) {
+        userRepository.deleteById(userId);
     }
 }
